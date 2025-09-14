@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>RAMBWEARR - Siyah Tema</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <style>
+        body { background-color: #121212; color: #e0e0e0; }
+        header { background: #1f1f1f; padding: 24px; border-radius: 12px; margin-top: 18px; margin-bottom: 26px; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.6);}
+        header h1 { color: #ff6b6b; letter-spacing: 2px; font-weight: 800; }
+        header .brand-sub { color: #aaa; margin-top: 6px; font-weight: 500; }
+        .product-card { border: none; border-radius: 12px; overflow: hidden; background-color: #1f1f1f; transition: transform .2s ease, box-shadow .2s ease; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(255,107,107,0.4); }
+        .product-img { height: 180px; object-fit: cover; width: 100%; display:block; }
+        .badge-price { background-color: #ff6b6b; color: #fff; font-weight: 700; padding: 3px 8px; border-radius: 5px;}
+        .btn-buy { background-color: #ff6b6b; border: none; color: #fff; font-weight:700; }
+        .cart-card { background-color: #1f1f1f; border: none; border-radius: 12px; padding: 20px; position: sticky; top: 20px; }
+        .list-group-item { background-color: #2a2a2a; color: #e0e0e0; border: none; border-radius: 8px; margin-bottom: 8px; }
+        .btn-outline-primary { color: #ff6b6b; border-color: #ff6b6b; }
+        .btn-outline-primary:hover { background-color: #ff6b6b; color: #fff; }
+        footer { margin-top: 36px; text-align:center; color:#888; padding-bottom:30px; }
+    </style>
+</head>
+<body class="container">
+
+<header>
+    <h1>RAMBWEARR</h1>
+    <div class="brand-sub">Stilini yakala — en sevilen sneaker'lar burada.</div>
+</header>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <h3 class="mb-3">Ürünler</h3>
+        <div class="row g-3" id="product-list"></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="cart-card">
+            <h4 class="mb-3">🛒 Sepetim</h4>
+            <ul id="cart-list" class="list-group mb-3"></ul>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <strong>Toplam:</strong>
+                <span id="total" class="text-success fs-5">0 ₺</span>
+            </div>
+            <button class="btn btn-buy w-100 mb-2" onclick="checkout()">Satın Al</button>
+            <button class="btn btn-outline-secondary w-100" onclick="clearCart()">Sepeti Temizle</button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <small>© 2025 RAMBWEARR — Tüm hakları saklıdır.</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const products = [
+        { id: 1, name: "Nike Dunk Low - Black/White", price: 3500, img: "https://images.unsplash.com/photo-1606813905538-7e73b50a4a30?auto=format&fit=crop&w=300&q=80" },
+        { id: 2, name: "Nike Dunk Low Reverse - Panda", price: 3800, img: "https://images.unsplash.com/photo-1616745302957-3b3faafff68b?auto=format&fit=crop&w=300&q=80" },
+        { id: 3, name: "Nike Air Force 1 Low - White", price: 3200, img: "https://images.unsplash.com/photo-1617039732274-f271ef5be6b7?auto=format&fit=crop&w=300&q=80" },
+        { id: 4, name: "Nike Dunk High - University Blue", price: 4200, img: "https://images.unsplash.com/photo-1600180758895-565d4e06f0bb?auto=format&fit=crop&w=300&q=80" },
+        { id: 5, name: "Nike Air Force 1 Shadow - Triple White", price: 3600, img: "https://images.unsplash.com/photo-1616828146516-7b7c47c65ad7?auto=format&fit=crop&w=300&q=80" },
+        { id: 6, name: "Adidas Superstar - White", price: 2900, img: "https://images.unsplash.com/photo-1595950655363-6f0ab5d2e77a?auto=format&fit=crop&w=300&q=80" },
+        { id: 7, name: "Adidas Yeezy Boost 350", price: 7000, img: "https://images.unsplash.com/photo-1606813906156-2f8c67c7f708?auto=format&fit=crop&w=300&q=80" },
+        { id: 8, name: "Puma Suede Classic", price: 1800, img: "https://images.unsplash.com/photo-1615905796906-2f1b94d84b6e?auto=format&fit=crop&w=300&q=80" },
+        { id: 9, name: "Converse Chuck Taylor All Star", price: 1200, img: "https://images.unsplash.com/photo-1617039732062-f2c3d9d3a0c4?auto=format&fit=crop&w=300&q=80" },
+        { id: 10, name: "New Balance 574", price: 2500, img: "https://images.unsplash.com/photo-1615905796897-2f0f34a5d7f4?auto=format&fit=crop&w=300&q=80" },
+        { id: 11, name: "Vans Old Skool", price: 1600, img: "https://images.unsplash.com/photo-1616828146534-9b2c3d6f9a1f?auto=format&fit=crop&w=300&q=80" },
+        { id: 12, name: "Reebok Classic Leather", price: 2000, img: "https://images.unsplash.com/photo-1617039732077-9c2d9d3d5c2e?auto=format&fit=crop&w=300&q=80" },
+        { id: 13, name: "Nike Air Max 90", price: 3800, img: "https://images.unsplash.com/photo-1616828146545-6d3f4b9c0c7a?auto=format&fit=crop&w=300&q=80" },
+        { id: 14, name: "Nike Air Max 97", price: 4200, img: "https://images.unsplash.com/photo-1617039732088-5f2d9c3d7a1e?auto=format&fit=crop&w=300&q=80" },
+        { id: 15, name: "Adidas NMD R1", price: 5500, img: "https://images.unsplash.com/photo-1616828146557-7a1c3b9f0c7d?auto=format&fit=crop&w=300&q=80" },
+        { id: 16, name: "Puma RS-X", price: 3500, img: "https://images.unsplash.com/photo-1617039732099-8c2d3c7e6b2f?auto=format&fit=crop&w=300&q=80" },
+        { id: 17, name: "Reebok Club C 85", price: 2200, img: "https://images.unsplash.com/photo-1616828146569-9b2f4c8a7d1b?auto=format&fit=crop&w=300&q=80" },
+        { id: 18, name: "Converse One Star", price: 1500, img: "https://images.unsplash.com/photo-1617039732110-7f2d9b4d6b2e?auto=format&fit=crop&w=300&q=80" },
+        { id: 19, name: "Vans Sk8-Hi", price: 1800, img: "https://images.unsplash.com/photo-1616828146581-8c3f5d9f6a2d?auto=format&fit=crop&w=300&q=80" },
+        { id: 20, name: "New Balance 997H", price: 2700, img: "https://images.unsplash.com/photo-1617039732123-7b3d5e4c8f1a?auto=format&fit=crop&w=300&q=80" }
+    ];
+
+    const cart = [];
+    let total = 0;
+
+    function renderProducts() {
+        const list = document.getElementById('product-list');
+        products.forEach(p => {
+            const div = document.createElement('div');
+            div.className = "col-md-6";
+            div.innerHTML = `
+            <div class="card product-card">
+                <img class="product-img" src="${p.img}" alt="${p.name}" />
+                <div class="card-body">
+                    <h5 class="card-title mb-1" style="color:#e0e0e0">${p.name}</h5>
+                    <p class="mb-2 text-muted">Sneaker • Unisex</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge-price">${p.price} ₺</span>
+                        <button class="btn btn-outline-primary" onclick="addToCart(${p.id})">Sepete Ekle</button>
+                    </div>
+                </div>
+            </div>`;
+            list.appendChild(div);
+        });
+    }
+
+    function addToCart(id) {
+        const product = products.find(p => p.id === id);
+        cart.push(product);
+        total += product.price;
+        renderCart();
+        toast(`${product.name} sepete eklendi.`);
+    }
+
+    function renderCart() {
+        const list = document.getElementById('cart-list');
+        list.innerHTML = '';
+        cart.forEach((p, idx) => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item d-flex justify-content-between align-items-center';
+            li.innerHTML = `<div>
+                            <strong>${p.name}</strong><br/>
+                            <small class="text-muted">Adet: 1</small>
+                        </div>
+                        <div class="text-end">
+                            <div><span class="fw-bold">${p.price} ₺</span></div>
+                            <button class="btn btn-sm btn-link text-danger" onclick="removeFromCart(${idx})">Sil</button>
+                        </div>`;
+            list.appendChild(li);
+        });
+        document.getElementById('total').innerText = total + ' ₺';
+    }
+
+    function removeFromCart(index) {
+        if (index >= 0 && index < cart.length) {
+            total -= cart[index].price;
+            cart.splice(index, 1);
+            renderCart();
+        }
+    }
+
+    function clearCart() {
+        cart.length = 0;
+        total = 0;
+        renderCart();
+    }
+
+    function checkout() {
+        if (cart.length === 0) { toast('Sepetiniz boş!'); return; }
+        alert('Siparişiniz alındı! Toplam: ' + total + ' ₺\nTeşekkürler — RAMBWEARR');
+        clearCart();
+    }
+
+    function toast(msg) {
+        const el = document.createElement('div');
+        el.style.position = 'fixed';
+        el.style.right = '20px';
+        el.style.bottom = '20px';
+        el.style.background = 'rgba(255,107,107,0.9)';
+        el.style.color = 'white';
+        el.style.padding = '10px 14px';
+        el.style.borderRadius = '8px';
+        el.style.zIndex = 9999;
+        el.innerText = msg;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+    }
+
+    document.addEventListener("DOMContentLoaded", renderProducts);
+</script>
+
+</body>
+</html>
